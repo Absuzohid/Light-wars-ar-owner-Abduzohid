@@ -67,3 +67,4 @@ Paketlar `Packages/manifest.json` orqali asosiy paketlar bilan bog'langan.
 - 2-4 o'yinchi lobby modeli
 - Real internet multiplayer uchun host/relay transport keyingi server bosqichi hisoblanadi
 
+# Light-wars-ar-
