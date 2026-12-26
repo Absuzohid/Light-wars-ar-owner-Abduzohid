@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#07111f">
+  <title>Light Wars AR</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --cyan: #35c8ff;
+      --blue: #0878bd;
+      --panel: rgba(5, 18, 31, 0.88);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: #07111f;
+      color: white;
+    }
+    #camera {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(39, 177, 238, .28), transparent 28%),
+        linear-gradient(135deg, #07111f, #12334e);
+      z-index: 0;
+    }
+    #menu, #game, #lobby {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+    }
+    .hidden { display: none !important; }
+    .panel {
+      width: min(92vw, 520px);
+      margin: max(18px, 5vh) auto;
+      padding: 22px;
+      border: 1px solid rgba(95, 207, 255, .25);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: 0 20px 70px rgba(0, 0, 0, .45);
+      backdrop-filter: blur(14px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      color: var(--cyan);
+      font-weight: 900;
+      letter-spacing: 2px;
+      font-size: clamp(24px, 7vw, 38px);
+    }
+    .brand-mark {
+      width: 52px;
+      height: 52px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(circle, white 8%, #62d8ff 9%, #0878bd 55%, #061826 56%);
+      box-shadow: 0 0 28px rgba(53, 200, 255, .8);
+    }
+    .subtitle {
+      text-align: center;
+      color: #c7dfed;
+      margin: 0 0 14px;
+    }
+    .modes {
+      display: grid;
+      gap: 10px;
+    }
+    button {
+      border: 0;
+      border-radius: 14px;
+      min-height: 54px;
+      padding: 12px 16px;
+      color: white;
+      background: linear-gradient(135deg, #1591cf, #075b96);
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(18, 152, 218, .18);
+    }
+    button.secondary {
+      background: linear-gradient(135deg, #263b50, #151f2d);
+    }
+    button:active { transform: scale(.985); }
+    .lobby-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    input {
+      width: 100%;
+      min-height: 54px;
+      margin-top: 12px;
+      border: 1px solid rgba(95, 207, 255, .25);
+      border-radius: 14px;
+      background: rgba(8, 32, 50, .95);
+      color: white;
+      text-align: center;
+      font-size: 22px;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      outline: none;
+    }
+    #status { min-height: 24px; margin: 12px 0 0; text-align: center; color: #91dfff; }
+    #game {
+      pointer-events: none;
+    }
+    .hud {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: max(12px, env(safe-area-inset-top));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: auto;
+    }
+    .hud-card {
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 1px solid rgba(95, 207, 255, .22);
+      font-weight: 800;
+    }
+    #arena {
+      position: absolute;
+      inset: 90px 0 100px;
+      pointer-events: auto;
+    }
+    .drone {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      margin: -27px;
+      border-radius: 50%;
+      border: 3px solid #aaf3ff;
+      background:
+        radial-gradient(circle, #d9fbff 0 8%, #35c8ff 9% 20%, #12314c 21% 48%, transparent 49%);
+      box-shadow: 0 0 12px #35c8ff, 0 0 35px rgba(53, 200, 255, .7);
+      pointer-events: auto;
+      transition: transform .08s;
+    }
+    .drone.hit {
+      transform: scale(1.6);
+      opacity: 0;
+    }
+    .player-tag {
+      position: absolute;
+      transform: translate(-50%, -120%);
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(4, 16, 29, .88);
+      border: 1px solid #35c8ff;
+      color: #71dcff;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <video id="camera" autoplay muted playsinline></video>
+
+  <main id="menu">
+    <section class="panel">
+      <div class="brand"><span class="brand-mark">LW</span> LIGHT WARS AR</div>
+      <p class="subtitle">AR kamerada dronlarga qarshi jang</p>
+      <div class="modes">
+        <button onclick="startSolo()">SOLO AR</button>
+        <button onclick="showLobby('friendly')">DO'STLAR JANGI</button>
+        <button onclick="showLobby('team')">JAMOAVIY O'YIN</button>
+      </div>
+      <input id="codeInput" maxlength="6" placeholder="LOBBY CODI" aria-label="Lobby kodi">
+      <div class="lobby-row">
+        <button class="secondary" onclick="createLobby()">XONA YARATISH</button>
+        <button onclick="joinLobby()">ULANISH</button>
+      </div>
+      <p id="status">2-4 o'yinchi • Kameraga ruxsat kerak</p>
+    </section>
+  </main>
+
+  <main id="game" class="hidden">
+    <div class="hud">
+      <div class="hud-card" id="modeLabel">SOLO AR</div>
+      <div class="hud-card" id="scoreLabel">Ball: 0</div>
+      <button class="secondary" style="min-height:42px" onclick="exitGame()">Chiqish</button>
+    </div>
+    <div id="arena"></div>
+  </main>
+
+  <script>
+    const camera = document.getElementById('camera');
+    const menu = document.getElementById('menu');
+    const game = document.getElementById('game');
+    const arena = document.getElementById('arena');
+    const statusText = document.getElementById('status');
+    let score = 0;
+    let selectedMode = 'solo';
+    let lobbyCode = '';
+    let droneTimer = null;
+
+    async function enableCamera() {
+      if (!navigator.mediaDevices?.getUserMedia) {
+        statusText.textContent = 'Bu qurilmada kamera API mavjud emas';
+        return false;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        camera.srcObject = stream;
+        statusText.textContent = 'Kamera tayyor';
+        return true;
+      } catch (error) {
+        statusText.textContent = 'Kamera ruxsatini bering';
+        return false;
+      }
+    }
+
+    function randomCode() {
+      const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      return Array.from({ length: 6 }, () => alphabet[Math.floor(Math.random() * alphabet.length)]).join('');
+    }
+
+    function showLobby(mode) {
+      selectedMode = mode;
+      enableCamera();
+      document.getElementById('codeInput').focus();
+      statusText.textContent = mode === 'team' ? 'Jamoaviy oyin uchun lobby kodi' : 'Do‘stlar jangi uchun lobby kodi';
+    }
+
+    function createLobby() {
+      lobbyCode = randomCode();
+      document.getElementById('codeInput').value = lobbyCode;
+      statusText.textContent = 'KOD: ' + lobbyCode + ' — do‘stlaringizga yuboring';
+    }
+
+    function joinLobby() {
+      const code = document.getElementById('codeInput').value.trim().toUpperCase();
+      if (code.length !== 6) {
+        statusText.textContent = 'Kod 6 belgidan iborat bo‘lishi kerak';
+        return;
+      }
+      lobbyCode = code;
+      startMatch(selectedMode === 'team' ? 'JAMOAVIY O\'YIN' : 'DO\'STLAR JANGI');
+    }
+
+    async function startSolo() {
+      await enableCamera();
+      startMatch('SOLO AR');
+    }
+
+    function startMatch(label) {
+      score = 0;
+      document.getElementById('scoreLabel').textContent = 'Ball: 0';
+      document.getElementById('modeLabel').textContent = label;
+      menu.classList.add('hidden');
+      game.classList.remove('hidden');
+      arena.innerHTML = '';
+
+      if (label !== 'SOLO AR') {
+        const tag = document.createElement('div');
+        tag.className = 'player-tag';
+        tag.style.left = '50%';
+        tag.style.top = '42%';
+        tag.textContent = 'PLAYER • YOU';
+        arena.appendChild(tag);
+      }
+
+      spawnDrone();
+      clearInterval(droneTimer);
+      droneTimer = setInterval(spawnDrone, 900);
+    }
+
+    function spawnDrone() {
+      if (arena.children.length > 8) return;
+      const drone = document.createElement('button');
+      drone.className = 'drone';
+      drone.setAttribute('aria-label', 'Dron');
+      drone.style.left = (12 + Math.random() * 76) + '%';
+      drone.style.top = (12 + Math.random() * 72) + '%';
+      drone.onclick = (event) => {
+        event.stopPropagation();
+        drone.classList.add('hit');
+        score += 10;
+        document.getElementById('scoreLabel').textContent = 'Ball: ' + score;
+        setTimeout(() => drone.remove(), 90);
+      };
+      arena.appendChild(drone);
+    }
+
+    function exitGame() {
+      clearInterval(droneTimer);
+      game.classList.add('hidden');
+      menu.classList.remove('hidden');
+      arena.innerHTML = '';
+    }
+
+    enableCamera();
+  </script>
+</body>
+</html>
