@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  serializedVersion: 26
+  productGUID: 6f4c1b3f1a9f4bd3a4f3d5c4b2a8e901
+  AndroidMinSdkVersion: 24
+  AndroidTargetSdkVersion: 35
+  iPhoneSdkVersion: 989618
+  targetDevice: 2
+  defaultScreenOrientation: 3
+  productName: Light Wars AR
+  companyName: LightWars
+  applicationIdentifier:
+    Android: com.lightwars.ar
+  cameraUsageDescription: Light Wars AR kameradan dronlar va o'yin maydonini ko'rsatish uchun foydalanadi.
+

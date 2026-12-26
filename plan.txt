@@ -1,0 +1,15 @@
+loyiha nomi : Light wars ar for andriod
+
+Loyiha haqida : bu ilova ya'ni o'yin har qanday telefon kamerasi bilan o'ynaladi ya'ni bu o'yin ga kirgan odam ikki hil usulda o'ynash qobiliyatiga ega boladi :
+
+1. dronlar havoda uchib yuradi u dam esa dronlarni qolidagi qurol bilan yoq qiladi orqa foni esa avtomatik ravishda kameraga ulanishi shart.
+
+2. Do'stlar bilan o'ynash bunda 2 tadan 4 ta odamgacha ulanib oynash imkoniyati boladi bir bu qanday bolishi haqida : bitta hammaga network tarqatadigan odam oynash bolimini bosadi ikkinchi va boshqa odamlar ulanish bolimini bosadi va bundan keyin birinchi odam "+" yani odam qoshishni bosadi bunda ekranga ulanish uchun kod chiqishi kerak boshqa odamlar o'sha kodni yozishsa hamma muvofiyaqatli ulanadi va buning ham orqa foni aavtomatik kameraga ulanishi shart. va yana bir narsa birga ulangan dostlar kamerada haqiqiy  odamlar sifatida  boladi va ularni qaysi biri haqiqiy oyinchiligini korsatib tursin yani tepasida player degan belgi chiqib turadi va barcha o'ziga o'ynaydi jamoa bo'lib o'ynash 3 bolimga kiradi shuning uchun 3 bo'limda nima bolishini bilding.
+
+
+loyiham haqidagi shular yana bir qo'shimcha malumot shundan iboratki bu o'yin ijtimoiy tarmoqda juda keng tarqalgan shuning uchun ijtimoiy tarmoq yordamida design qilishing mumkin.
+
+
+bu loyihaga juda katta etibor bilan qara va grafikasi juda zor bolsin va albatta ilova yaxshi chiqishi uchun hamma usullardan foydalanishing mumkin.
+
+Men loyiha davomida umuman kod yozmoqchi emasman. Shuning uchun senga mening loyihamda fayl va papka ochishga vakolat beraman.
